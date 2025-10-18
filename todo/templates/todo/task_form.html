@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}{% if task %}Edit Task{% else %}Add Task{% endif %}{% endblock %}
+
+{% block content %}
+<div class="task-form-page">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">{% if task %}Edit Task{% else %}Add New Task{% endif %}</h1>
+            <p class="text-muted">Fill in the details below to {% if task %}update your task{% else %}create a new one{% endif %}.</p>
+        </div>
+        <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
+
+    {% if user.is_authenticated %}
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-header bg-primary bg-gradient text-white">
+            <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>{% if task %}Edit Task{% else %}New Task{% endif %}</h5>
+        </div>
+        <div class="card-body bg-light-subtle p-4">
+            <form method="post" class="needs-validation" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">
+                            <i class="bi bi-card-text me-1 text-primary"></i> {{ form.title.label }}
+                        </label>
+                        {{ form.title|add_class:"form-control" }}
+                        {% if form.title.errors %}
+                            <div class="invalid-feedback d-block">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.deadline.id_for_label }}" class="form-label fw-semibold">
+                            <i class="bi bi-calendar-event me-1 text-primary"></i> {{ form.deadline.label }}
+                        </label>
+                        {{ form.deadline|add_class:"form-control" }}
+                        {% if form.deadline.errors %}
+                            <div class="invalid-feedback d-block">{{ form.deadline.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-12">
+                        <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">
+                            <i class="bi bi-align-start me-1 text-primary"></i> {{ form.description.label }}
+                        </label>
+                        {{ form.description|add_class:"form-control" }}
+                        {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.category.id_for_label }}" class="form-label fw-semibold">
+                            <i class="bi bi-tags me-1 text-primary"></i> {{ form.category.label }}
+                        </label>
+                        {{ form.category|add_class:"form-select" }}
+                        {% if form.category.errors %}
+                            <div class="invalid-feedback d-block">{{ form.category.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.priority.id_for_label }}" class="form-label fw-semibold">
+                            <i class="bi bi-exclamation-triangle me-1 text-primary"></i> {{ form.priority.label }}
+                        </label>
+                        {{ form.priority|add_class:"form-select" }}
+                        {% if form.priority.errors %}
+                            <div class="invalid-feedback d-block">{{ form.priority.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between align-items-center">
+                    <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                        <i class="bi bi-save me-1"></i> {% if task %}Update Task{% else %}Add Task{% endif %}
+                    </button>
+                    <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+        <div class="text-center py-5">
+            <p class="lead">Please <a href="{% url 'login' %}" class="btn btn-link">log in</a> to add or edit tasks.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .task-form-page {
+        max-width: 800px;
+        margin: 0 auto;
+        animation: fadeIn 0.4s ease;
+    }
+
+    .task-form-page .form-label {
+        font-size: 0.95rem;
+    }
+
+    .task-form-page .card {
+        border-radius: 1rem;
+    }
+
+    .task-form-page input, 
+    .task-form-page textarea, 
+    .task-form-page select {
+        border-radius: 0.5rem;
+        transition: box-shadow 0.2s ease;
+    }
+
+    .task-form-page input:focus, 
+    .task-form-page textarea:focus, 
+    .task-form-page select:focus {
+        box-shadow: 0 0 0 0.2rem rgba(79, 142, 247, 0.25);
+        border-color: var(--color-primary);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-primary {
+        background: var(--gradient-light);
+        border: none;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(90deg, #5ea0fe 0%, #28e2f7 100%);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}My To-Do List{% endblock %}
+
+{% block content %}
+<div class="todo-page">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold mb-0">My To-Do List</h1>
+            <p class="text-muted">Manage your tasks efficiently and stay productive</p>
+        </div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'task_create' %}" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> Add New Task
+            </a>
+        {% endif %}
+    </div>
+
+    {% if user.is_authenticated %}
+    <!-- Filters and Search -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-body bg-light-subtle rounded-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <form method="get" class="d-flex gap-2">
+                        <select name="category" class="form-select flex-grow-1">
+                            <option value="">All Categories</option>
+                            {% for value, label in category_choices %}
+                                <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-filter"></i> Filter
+                        </button>
+                        {% if selected_category %}
+                            <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">Clear</a>
+                        {% endif %}
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <form method="get" class="d-flex gap-2">
+                        <input type="text" name="search" class="form-control" placeholder="Search tasks..." value="{{ search_query }}">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                        {% if search_query %}
+                            <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">Clear</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- To-Do Tasks -->
+    <div class="card border-0 shadow-sm mb-5">
+        <div class="card-header bg-primary bg-gradient text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-list-task me-2"></i>To-Do Tasks</h5>
+            <span class="badge bg-light text-primary fw-semibold">{{ todo_tasks|length }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 {% if user.is_authenticated and user.profile.theme == 'dark' %}table-dark{% endif %}">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Created</th>
+                        <th>Deadline</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in todo_tasks %}
+                    <tr>
+                        <td class="fw-semibold">{{ task.title }}</td>
+                        <td class="text-muted small">{{ task.description|default:"No description" }}</td>
+                        <td>{{ task.created_date|date:"Y-m-d H:i" }}</td>
+                        <td>{{ task.deadline|date:"Y-m-d H:i"|default:"No deadline" }}</td>
+                        <td><span class="badge bg-info-subtle text-dark">{{ task.get_category_display }}</span></td>
+                        <td><span class="badge bg-warning-subtle text-dark">{{ task.get_priority_display }}</span></td>
+                        <td class="text-center">
+                            <a href="{% url 'task_edit' task.id %}" class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form action="{% url 'task_toggle' task.id %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-success me-1" title="Mark Done">
+                                    <i class="bi bi-check-circle"></i>
+                                </button>
+                            </form>
+                            <form action="{% url 'task_delete' task.id %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-3">No to-do tasks found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Done Tasks -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-success bg-gradient text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-check2-circle me-2"></i>Completed Tasks</h5>
+            <span class="badge bg-light text-success fw-semibold">{{ done_tasks|length }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 {% if user.is_authenticated and user.profile.theme == 'dark' %}table-dark{% endif %}">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Created</th>
+                        <th>Deadline</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in done_tasks %}
+                    <tr class="done">
+                        <td class="fw-semibold text-decoration-line-through text-muted">{{ task.title }}</td>
+                        <td class="text-muted small">{{ task.description|default:"No description" }}</td>
+                        <td>{{ task.created_date|date:"Y-m-d H:i" }}</td>
+                        <td>{{ task.deadline|date:"Y-m-d H:i"|default:"No deadline" }}</td>
+                        <td><span class="badge bg-info-subtle text-dark">{{ task.get_category_display }}</span></td>
+                        <td><span class="badge bg-warning-subtle text-dark">{{ task.get_priority_display }}</span></td>
+                        <td class="text-center">
+                            <a href="{% url 'task_edit' task.id %}" class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form action="{% url 'task_toggle' task.id %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-info me-1" title="Mark Undone">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </button>
+                            </form>
+                            <form action="{% url 'task_delete' task.id %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-3">No completed tasks yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% else %}
+        <div class="text-center py-5">
+            <p class="lead">Please <a href="{% url 'login' %}" class="btn btn-link">log in</a> to view your tasks.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .todo-page table th, 
+    .todo-page table td {
+        vertical-align: middle;
+    }
+    .done td {
+        opacity: 0.7;
+    }
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.4em 0.6em;
+    }
+</style>
+{% endblock %}

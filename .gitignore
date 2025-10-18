@@ -1,0 +1,86 @@
+# ==============================
+# Python & Django
+# ==============================
+
+# Python compiled files
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.so
+
+# Django stuff:
+*.log
+*.pot
+*.py[cod]
+*.sqlite3
+db.sqlite3
+*.db
+
+# ==============================
+# Environments
+# ==============================
+
+# Virtual environment folders
+venv/
+env/
+ENV/
+.env/
+.venv/
+
+# ==============================
+# Django media and static
+# ==============================
+# User uploaded files
+media/
+# Static files collected via collectstatic
+staticfiles/
+
+# ==============================
+# Editor & IDE
+# ==============================
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# PyCharm
+.idea/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ==============================
+# System files
+# ==============================
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ==============================
+# Test / coverage / pytest
+# ==============================
+htmlcov/
+.tox/
+.nox/
+.coverage
+coverage.xml
+*.cover
+*.py,cover
+pytest_cache/
+.pytest_cache/
+.cache/
+nosetests.xml
+*.mo
+
+# ==============================
+# Environment variables
+# ==============================
+.env
+*.env
+.env.*
