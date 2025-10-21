@@ -148,49 +148,71 @@
 
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg fixed-top {% if user.is_authenticated and user.profile.theme == 'dark' %}navbar-dark{% else %}navbar-light{% endif %}">
-        <div class="container-fluid px-4">
+    <div class="container-fluid px-4">
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-            <div class="collapse navbar-collapse" id="navbarMain">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    {% if user.is_authenticated %}
-                    <li class="nav-item"><a class="nav-link" href="{% url 'profile_view' %}"><i class="bi bi-person-circle"></i> Profile</a></li>
-                    {% endif %}
-                </ul>
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'profile_view' %}">
+                            <i class="bi bi-person-circle"></i> Profile
+                        </a>
+                    </li>
 
-                <div class="d-flex align-items-center gap-2">
-                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
-                        <i class="bi bi-brightness-high"></i>
-                    </button>
+                    <!-- ✅ New Group Members Link -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'group_members' %}">
+                            <i class="bi bi-people-fill"></i> Group Members
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
 
-                    {% if user.is_authenticated %}
+            <div class="d-flex align-items-center gap-2">
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+                    <i class="bi bi-brightness-high"></i>
+                </button>
+
+                {% if user.is_authenticated %}
                     <div class="dropdown">
                         <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
                             {{ user.username }}
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                            <li><a class="dropdown-item" href="{% url 'profile_edit' %}"><i class="bi bi-pencil-square me-2"></i>Edit Profile</a></li>
-                            <li><a class="dropdown-item text-danger" href="{% url 'profile_delete' %}"><i class="bi bi-trash me-2"></i>Delete Account</a></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'profile_edit' %}">
+                                    <i class="bi bi-pencil-square me-2"></i>Edit Profile
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="{% url 'profile_delete' %}">
+                                    <i class="bi bi-trash me-2"></i>Delete Account
+                                </a>
+                            </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form action="{% url 'logout' %}" method="post" class="m-0">
                                     {% csrf_token %}
-                                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                    </button>
                                 </form>
                             </li>
                         </ul>
                     </div>
-                    {% else %}
+                {% else %}
                     <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">Login</a>
                     <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Register</a>
-                    {% endif %}
-                </div>
+                {% endif %}
             </div>
         </div>
-    </nav>
+    </div>
+</nav>
+
 
     <!-- Messages -->
     {% if messages %}

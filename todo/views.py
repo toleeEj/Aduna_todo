@@ -187,3 +187,7 @@ def toggle_theme(request):
         profile.save()
         return JsonResponse({'status': 'success'})
     return JsonResponse({'status': 'error', 'message': 'Invalid theme'}, status=400)
+
+
+def group_members(request):
+  return render(request, 'todo/group_members.html')
